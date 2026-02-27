@@ -1,6 +1,8 @@
 package com.AirBnb.AirBnbClone.services;
 
 import com.AirBnb.AirBnbClone.dto.HotelDto;
+import com.AirBnb.AirBnbClone.dto.HotelInfoDto;
+import com.AirBnb.AirBnbClone.dto.RoomDto;
 import com.AirBnb.AirBnbClone.entities.Hotel;
 import com.AirBnb.AirBnbClone.entities.Room;
 import com.AirBnb.AirBnbClone.exceptions.DataAlreadyExists;
@@ -12,9 +14,11 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.aspectj.asm.IModelFilter;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -88,5 +92,16 @@ public class HotelServiceImpl implements HotelService{
             inventoryService.initInventoryForAYear(room);
         }
         return "Hotel activated and inventory created";
+    }
+
+    @Override
+    public HotelInfoDto getHotelInfoById(Long hotelId) {
+        Hotel hotel = hotelRepository.findById(hotelId).orElseThrow(
+                () -> new ResourceNotFound("Hotel with this id dose not exists")
+        );
+        List<Room> rooms = hotel.getRooms();
+        HotelDto hotelDto = mapper.map(hotel,HotelDto.class);
+        List<RoomDto> roomDtos = rooms.stream().map((room) -> mapper.map(room,RoomDto.class)).toList();
+        return new HotelInfoDto(roomDtos,hotelDto);
     }
 }
