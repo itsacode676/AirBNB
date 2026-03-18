@@ -46,6 +46,8 @@ public class InventoryServiceImpl implements InventoryService{
         inventoryRepository.deleteByRoom(room);
     }
 
+
+
     @Override
     public Page<HotelDto> searchHotelsFromInventory(SearchRequest searchRequest) {
         Long days = searchRequest.getCheckOutDate().toEpochDay() - searchRequest.getCheckInDate().toEpochDay();

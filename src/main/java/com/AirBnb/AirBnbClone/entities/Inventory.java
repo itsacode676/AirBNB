@@ -41,6 +41,9 @@ public class Inventory {
     private LocalDate updatedAt;
     @Column(nullable = false,precision = 10,scale = 2)
     private BigDecimal price ;
+
+    @Column(nullable = false,precision = 10,scale = 2)
+    private BigDecimal basePrice ;
     @Column(precision = 3 , scale = 2)
     private BigDecimal surgeFactor;
     @Column(nullable = false)
