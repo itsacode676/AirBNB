@@ -28,4 +28,7 @@ public class Payment {
     @Enumerated(EnumType.STRING)
     private PaymentStatus status;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    private Booking booking;
+
 }

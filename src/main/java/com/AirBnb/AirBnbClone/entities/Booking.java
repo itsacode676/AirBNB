@@ -1,14 +1,23 @@
 package com.AirBnb.AirBnbClone.entities;
 
 import com.AirBnb.AirBnbClone.entities.enums.BookingStatus;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
 public class Booking {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,9 +37,9 @@ public class Booking {
     @Column(nullable = false)
     private Boolean closed;
     @CreationTimestamp
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
     @UpdateTimestamp
-    private LocalDate updatedAt;
+    private LocalDateTime updatedAt;
 
     @Enumerated(EnumType.STRING)
     private BookingStatus status;
@@ -39,12 +48,13 @@ public class Booking {
 
     private LocalDate checkOutDate;
 
-    @OneToOne
-    @JoinColumn
-    private Payment paymentId;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false )
+    private BookingStatus bookingStatus;
 
-    @ManyToMany
-    @JoinTable
+    @Column(nullable = false,precision = 10,scale = 2)
+    private BigDecimal amount ;
+
     private Set<Guest> guests;
 
 }

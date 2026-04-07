@@ -2,9 +2,11 @@ package com.AirBnb.AirBnbClone.repositories;
 import com.AirBnb.AirBnbClone.entities.Hotel;
 import com.AirBnb.AirBnbClone.entities.Inventory;
 import com.AirBnb.AirBnbClone.entities.Room;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
@@ -38,4 +40,16 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
 
 
     List<Inventory> findAllByHotelAndDateBetween(Hotel hotel, LocalDate startDate, LocalDate endDate);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+            """
+                  SELECT i FROM Inventory i
+                  WHERE i.closed = FALSE
+                          AND (i.totalCount - i.bookedCount - i.reservedCount) >= :roomsCount
+                          AND i.date BETWEEN :checkInDate AND :checkOutDate
+                          AND i.room.id = :roomId
+             """
+    )
+    List<Inventory> findAllValidInventoryAndLock(Long roomId, LocalDate checkInDate, LocalDate checkOutDate, Integer roomsCount);
 }
